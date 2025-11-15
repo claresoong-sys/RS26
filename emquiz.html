@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>EM Spectrum Quiz</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+        #quiz-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            width: 600px;
+            margin: auto;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+        button {
+            padding: 10px 20px;
+            margin-top: 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 6px;
+        }
+        .option {
+            width: 100%;
+            background: #e6e6e6;
+            border: none;
+            padding: 10px;
+            margin-top: 10px;
+        }
+        .option:hover {
+            background: #d1d1d1;
+        }
+        #next {
+            background: orange;
+            color: white;
+            display: none;
+        }
+        #replay {
+            background: #2196F3;
+            color: white;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div id="quiz-box">
+    <h2>EM Spectrum Quiz</h2>
+    <p id="question-text"></p>
+    <div id="options"></div>
+</div>
+
+<button id="next" onclick="nextQuestion()">Next Question</button>
+<button id="replay" onclick="restartQuiz()">Play Again</button>
+
+<script>
+let questions = [
+    { wavelength: "400 nm", options: ["Radio", "Infrared", "Visible light", "Ultraviolet"], answer: "Visible light" },
+    { wavelength: "550 nm", options: ["Visible light", "X-ray", "Infrared", "Microwave"], answer: "Visible light" },
+    { wavelength: "700 nm", options: ["Visible light", "Infrared", "Ultraviolet", "Radio"], answer: "Visible light" },
+    { wavelength: "300 nm", options: ["Ultraviolet", "Visible light", "X-ray", "Infrared"], answer: "Ultraviolet" },
+    { wavelength: "200 nm", options: ["Gamma ray", "Ultraviolet", "Radio", "Infrared"], answer: "Ultraviolet" },
+    { wavelength: "100 nm", options: ["X-ray", "Ultraviolet", "Infrared", "Visible light"], answer: "Ultraviolet" },
+    { wavelength: "1 µm", options: ["Infrared", "Visible light", "Microwave", "Radio"], answer: "Infrared" },
+    { wavelength: "3 µm", options: ["Infrared", "Microwave", "Ultraviolet", "Visible light"], answer: "Infrared" },
+    { wavelength: "10 µm", options: ["Infrared", "X-ray", "Radio", "Visible light"], answer: "Infrared" },
+    { wavelength: "50 µm", options: ["Infrared", "Ultraviolet", "Microwave", "Radio"], answer: "Infrared" },
+    { wavelength: "0.7 µm", options: ["Visible light", "Infrared", "Ultraviolet", "Radio"], answer: "Infrared" },
+    { wavelength: "3 m", options: ["Radio", "Microwave", "Infrared", "Visible light"], answer: "Radio" },
+    { wavelength: "100 m", options: ["Radio", "X-ray", "Visible light", "Ultraviolet"], answer: "Radio" },
+    { wavelength: "1 km", options: ["Radio", "Microwave", "Infrared", "Gamma ray"], answer: "Radio" },
+    { wavelength: "30 m", options: ["Radio", "Infrared", "X-ray", "Microwave"], answer: "Radio" },
+    { wavelength: "1 mm", options: ["Microwave", "X-ray", "Radio", "Ultraviolet"], answer: "Microwave" },
+    { wavelength: "5 mm", options: ["Microwave", "Infrared", "Gamma ray", "Radio"], answer: "Microwave" },
+    { wavelength: "2 cm", options: ["Microwave", "Visible light", "X-ray", "Ultraviolet"], answer: "Microwave" },
+    { wavelength: "10 cm", options: ["Microwave", "Radio", "Infrared", "Gamma ray"], answer: "Microwave" },
+    { wavelength: "0.5 nm", options: ["X-ray", "Gamma ray", "Ultraviolet", "Infrared"], answer: "X-ray" },
+    { wavelength: "0.1 nm", options: ["X-ray", "Gamma ray", "Visible light", "Radio"], answer: "X-ray" },
+    { wavelength: "5 nm", options: ["X-ray", "Infrared", "Ultraviolet", "Radio"], answer: "X-ray" },
+    { wavelength: "0.01 nm", options: ["Gamma ray", "X-ray", "Ultraviolet", "Visible light"], answer: "Gamma ray" },
+    { wavelength: "0.001 nm", options: ["Gamma ray", "X-ray", "Infrared", "Radio"], answer: "Gamma ray" },
+    { wavelength: "0.0001 nm", options: ["Gamma ray", "X-ray", "Visible light", "Microwave"], answer: "Gamma ray" },
+    { wavelength: "350 nm", options: ["Ultraviolet", "Visible light", "Infrared", "Radio"], answer: "Ultraviolet" },
+    { wavelength: "600 nm", options: ["Visible light", "Infrared", "Radio", "X-ray"], answer: "Visible light" },
+    { wavelength: "2 µm", options: ["Infrared", "Visible light", "Microwave", "Ultraviolet"], answer: "Infrared" },
+    { wavelength: "250 nm", options: ["Ultraviolet", "Visible light", "Infrared", "Gamma ray"], answer: "Ultraviolet" }
+];
+
+let current = 0;
+let score = 0;
+
+function shuffleArray(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+}
+
+function loadQuestion() {
+    const q = questions[current];
+    document.getElementById("question-text").innerHTML =
+        `Which EM region corresponds to a wavelength of <b>${q.wavelength}</b>?`;
+
+    const optionsDiv = document.getElementById("options");
+    optionsDiv.innerHTML = "";
+
+    let shuffledOptions = [...q.options];
+    shuffleArray(shuffledOptions);
+
+    shuffledOptions.forEach(option => {
+        const button = document.createElement("button");
+        button.className = "option";
+        button.innerHTML = option;
+        button.onclick = () => checkAnswer(option);
+        optionsDiv.appendChild(button);
+    });
+}
+
+function checkAnswer(selected) {
+    const correct = questions[current].answer;
+    const buttons = document.querySelectorAll(".option");
+
+    buttons.forEach(btn => {
+        if (btn.innerHTML === correct) {
+            btn.style.background = "#4CAF50";
+            btn.style.color = "white";
+        } else if (btn.innerHTML === selected) {
+            btn.style.background = "#ff4d4d";
+            btn.style.color = "white";
+        }
+        btn.disabled = true;
+    });
+
+    if (selected === correct) score++;
+    document.getElementById("next").style.display = "inline-block";
+}
+
+function nextQuestion() {
+    current++;
+    if (current >= questions.length) {
+        document.getElementById("quiz-box").innerHTML =
+            `<h2>Quiz Complete!</h2>
+             <p>Your score: ${score} / ${questions.length}</p>`;
+        document.getElementById("next").style.display = "none";
+        document.getElementById("replay").style.display = "inline-block";
+    } else {
+        document.getElementById("next").style.display = "none";
+        loadQuestion();
+    }
+}
+
+function restartQuiz() {
+    current = 0;
+    score = 0;
+    shuffleArray(questions);
+    document.getElementById("replay").style.display = "none";
+    document.getElementById("next").style.display = "none";
+    document.getElementById("quiz-box").innerHTML = `
+        <h2>EM Spectrum Quiz</h2>
+        <p id="question-text"></p>
+        <div id="options"></div>`;
+    loadQuestion();
+}
+
+// Shuffle and load at start
+shuffleArray(questions);
+loadQuestion();
+</script>
+
+</body>
+</html>
